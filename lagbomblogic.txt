@@ -1,0 +1,52 @@
+-- discord.gg/DBKxZQ8FmK
+
+local Players = game:GetService("Players")
+local HttpService = game:GetService("HttpService")
+local RunService = game:GetService("RunService")
+
+local lagTracks = {}
+
+local function anticrashSkid(targetPlayer)
+    local function anticrashChar(char)
+        local hum = char:WaitForChild("Humanoid", 50)
+        local anim = hum:WaitForChild("Animator", 50)
+        anim.AnimationPlayed:Connect(function(track)
+            track:AdjustSpeed(-math.huge)
+            track:Stop()
+        end)
+        for _, v in anim:GetPlayingAnimationTracks() do
+            v:AdjustSpeed(-math.huge)
+            v:Stop()
+        end
+    end
+    targetPlayer.CharacterAdded:Connect(anticrashChar)
+    if targetPlayer.Character then
+        anticrashChar(targetPlayer.Character)
+    end
+end
+
+task.spawn(function()
+    for _, v in Players:GetPlayers() do
+        if v ~= Players.LocalPlayer then
+            anticrashSkid(v)
+        end
+    end
+    Players.PlayerAdded:Connect(anticrashSkid)
+end)
+
+task.spawn(function()
+    while task.wait() do
+        for i = 1, 50 do
+            local anim = Instance.new("Animation")
+            anim.AnimationId = "http" .. HttpService:GenerateGUID() .. "=113437017590496"
+            
+            pcall(function()
+                local track = Players.LocalPlayer.Character.Humanoid.Animator:LoadAnimation(anim)
+                track:Play(9e9, 9e9, 9e9)
+                RunService.PreRender:Wait()
+                track:AdjustSpeed(-math.huge)
+                table.insert(lagTracks, track)
+            end)
+        end
+    end
+end)
